@@ -136,7 +136,7 @@ section{position:relative}
 .sec-head h2{font-weight:400;font-size:13px;color:var(--fg);text-decoration:underline;text-underline-offset:3px}
 .sec-head h2 sup{font-family:var(--mono);font-size:12px;letter-spacing:.04em;vertical-align:top;margin-left:8px;color:var(--mute)}
 .sec-head .mono{color:var(--mute);text-align:right}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px var(--pad) 0}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px var(--pad) 0}
 .card.hide{display:none}
 .card .thumb{aspect-ratio:16/10}
 .card .meta{padding:8px 0 22px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
@@ -264,6 +264,7 @@ footer button:hover,footer a:hover{color:var(--fg)}
 .modal .close{position:absolute;top:var(--pad);right:var(--pad)}
 
 /* ---------- responsive ---------- */
+@media (max-width:1200px){.cards{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:820px){
   .cards{grid-template-columns:1fr}
