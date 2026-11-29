@@ -206,6 +206,9 @@ section{position:relative}
 .p-gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(12px,2vw,26px);padding-top:clamp(24px,3vw,44px)}
 .p-gallery figure{position:relative;overflow:hidden;background:var(--bg2)}
 .p-gallery figure:first-child{grid-column:1/-1}
+.p-gallery.series{grid-template-columns:repeat(3,1fr)}
+.p-gallery.series figure:first-child{grid-column:auto}
+.p-gallery.series figure{background:transparent}
 .p-gallery img{width:100%;height:auto;opacity:0;transform:translateY(30px);transition:opacity 1s var(--ease),transform 1.2s var(--ease)}
 .p-gallery figure.in img{opacity:1;transform:none}
 .p-gallery figcaption{display:none;position:absolute;left:12px;bottom:10px;color:#fff;font-family:var(--mono);font-size:11px;letter-spacing:.06em;mix-blend-mode:difference}
@@ -266,6 +269,7 @@ footer button:hover,footer a:hover{color:var(--fg)}
   .cards{grid-template-columns:1fr}
   .p-head{grid-template-columns:1fr}
   .p-gallery{grid-template-columns:1fr}
+  .p-gallery.series{grid-template-columns:1fr}
   .c-grid{grid-template-columns:1fr}
   .hero-meta .hide-s{display:none}
   .hint{display:none}
@@ -289,7 +293,7 @@ footer button:hover,footer a:hover{color:var(--fg)}
   <button type="button" class="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
   <ul>
     <li><a href="#work" data-nav="home">Production Work</a></li>
-    <li><a href="#technical" data-nav="technical">Technical Work</a></li>
+    <li><a href="#technical" data-nav="technical">Technical Work / Photo</a></li>
     <li><a href="#about" data-nav="about">About</a></li>
     <li><a href="#contact" data-nav="contact">Contact</a></li>
   </ul>
@@ -322,7 +326,7 @@ footer button:hover,footer a:hover{color:var(--fg)}
 
 <section class="page tech" id="technical">
   <div class="sec-head">
-    <h2>Technical Work</h2>
+    <h2>Technical Work / Photo</h2>
   </div>
   <div class="cards" id="cards2"></div>
 </section>
@@ -386,6 +390,10 @@ const PROJECTS = [
   { id:"nonpertutti", cat:"technik", title:"Non Per Tutti", client:"Unfair Athletics", genre:"commercial", role:"Gaffer",
     regie:"Jan Ruckes", prod:"405curated", link:"https://www.instagram.com/p/DdM2RNnMJP_/",
     imgs:["unfair-1","unfair-2","unfair-3","unfair-4"] },
+  { id:"wolf", cat:"technik", title:"Wolf", genre:"photo series", role:"Photographer",
+    photo:"Mathies Johann Simon", link:"",
+    imgs:["wolf-1","wolf-2","wolf-3","wolf-4"],
+    gallery:["wolf-collage-1","wolf-collage-2","wolf-collage-3"] },
 ];
 
 (()=>{
@@ -408,7 +416,7 @@ const cardHTML = p=>{
     <div class="meta">
       <div class="info">
         <button type="button" class="t" data-open="${p.id}">${p.title}${p.artist?` by ${p.artist}`:''}${p.client?` for ${p.client}`:''}${p.genre?` <span class="g">(${p.genre})</span>`:''}</button>
-        <span class="sub">${p.regie} · ${p.prod}</span>
+        <span class="sub">${[p.regie,p.prod,p.photo].filter(Boolean).join(' · ')}</span>
         <span class="role-touch">${p.role}</span>
       </div>
       <button type="button" class="details" data-open="${p.id}">Details</button>
@@ -549,10 +557,11 @@ function openProj(id){
   const p=PROJECTS.find(x=>x.id===id); if(!p) return;
   const same=PROJECTS.filter(x=>x.cat===p.cat); const idx=same.indexOf(p);
   current=p;
-  $('#pCat').textContent = p.cat==='produktion'?'Production Work':'Technical Work';
+  $('#pCat').textContent = p.cat==='produktion'?'Production Work':'Technical Work / Photo';
   $('#pTitle').innerHTML = p.title + (p.artist?` by ${p.artist}`:'') + (p.client?` for ${p.client}`:'') + (p.genre?` <span class="g">(${p.genre})</span>`:'');
-  $('#pCredits').innerHTML = `<dt>Director</dt><dd>${p.regie}</dd><dt>Production</dt><dd>${p.prod}</dd><dt>Role</dt><dd>${p.role}</dd>`;
-  $('#pGallery').innerHTML = p.imgs.map((n,k)=>`<figure><img src="${img(n)}" alt="${p.title} – Still ${k+1}">${k===0&&p.link?`<a class="play" href="${p.link}" target="_blank" rel="noopener" aria-label="Watch video" data-cursor="${p.role} · Watch video"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0L10 6L0 12Z"/></svg></a>`:''}<figcaption>${p.title.toUpperCase()} · ${pad(k+1)}</figcaption></figure>`).join('');
+  $('#pCredits').innerHTML = (p.regie?`<dt>Director</dt><dd>${p.regie}</dd>`:'') + (p.prod?`<dt>Production</dt><dd>${p.prod}</dd>`:'') + (p.photo?`<dt>Photographer</dt><dd>${p.photo}</dd>`:`<dt>Role</dt><dd>${p.role}</dd>`);
+  $('#pGallery').classList.toggle('series',!!p.gallery);
+  $('#pGallery').innerHTML = (p.gallery||p.imgs).map((n,k)=>`<figure><img src="${img(n)}" alt="${p.title} – Still ${k+1}">${k===0&&p.link?`<a class="play" href="${p.link}" target="_blank" rel="noopener" aria-label="Watch video" data-cursor="${p.role} · Watch video"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0L10 6L0 12Z"/></svg></a>`:''}<figcaption>${p.title.toUpperCase()} · ${pad(k+1)}</figcaption></figure>`).join('');
   const next = same[(idx+1)%same.length];
   $('#pNext').textContent = next.title; $('#pNext').dataset.id = next.id;
   $('#pNext').parentElement.style.display = same.length>1?'flex':'none';
